@@ -1,0 +1,44 @@
+<p><a routerLink="/invoices">← All invoices</a></p>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (detail(); as d) {
+  <h1>{{ d.invoice.invoiceNo }}</h1>
+  <p>
+    <strong>{{ d.invoice.customerName }}</strong>
+    @if (d.customerGstin) {
+      (GSTIN {{ d.customerGstin }})
+    }
+    <br />
+    {{ d.invoice.createdAt | date: 'dd MMM yyyy, h:mm a' }}, by {{ d.invoice.createdBy }}
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th class="num">Qty</th>
+        <th class="num">Price (₹)</th>
+        <th class="num">Amount (₹)</th>
+        <th class="num">GST %</th>
+        <th class="num">GST (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of d.lines; track $index) {
+        <tr>
+          <td>{{ line.productName }}</td>
+          <td class="num">{{ line.qty }}</td>
+          <td class="num">{{ line.unitPrice | number: '1.2-2' }}</td>
+          <td class="num">{{ line.amount | number: '1.2-2' }}</td>
+          <td class="num">{{ line.gstRate }}</td>
+          <td class="num">{{ line.taxAmount | number: '1.2-2' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <div class="totals">
+    <div>Sub total: ₹{{ d.invoice.subTotal | number: '1.2-2' }}</div>
+    <div>GST: ₹{{ d.invoice.taxTotal | number: '1.2-2' }}</div>
+    <div class="grand">Total: ₹{{ d.invoice.grandTotal | number: '1.2-2' }}</div>
+  </div>
+}

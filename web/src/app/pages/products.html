@@ -1,0 +1,63 @@
+<h1>Products</h1>
+
+@if (auth.isAdmin()) {
+  <form class="card grid" [formGroup]="form" (ngSubmit)="save()">
+    <label>SKU <input formControlName="sku" /></label>
+    <label>Name <input formControlName="name" /></label>
+    <label>Price (₹) <input type="number" step="0.01" formControlName="price" /></label>
+    <label>GST % <input type="number" step="0.01" formControlName="gstRate" /></label>
+    <label>Stock <input type="number" formControlName="stockQty" /></label>
+    <div class="actions">
+      <button type="submit" [disabled]="form.invalid">{{ editingId() ? 'Save changes' : 'Add product' }}</button>
+      @if (editingId()) {
+        <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+      }
+    </div>
+  </form>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<input class="search" placeholder="Search by name or SKU" (input)="find($any($event.target).value)" />
+
+<table>
+  <thead>
+    <tr>
+      <th>SKU</th>
+      <th>Name</th>
+      <th class="num">Price (₹)</th>
+      <th class="num">GST %</th>
+      <th class="num">Stock</th>
+      @if (auth.isAdmin()) {
+        <th></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (product of products(); track product.id) {
+      <tr>
+        <td>{{ product.sku }}</td>
+        <td>{{ product.name }}</td>
+        <td class="num">{{ product.price | number: '1.2-2' }}</td>
+        <td class="num">{{ product.gstRate }}</td>
+        <td class="num" [class.low]="product.stockQty < 10">{{ product.stockQty }}</td>
+        @if (auth.isAdmin()) {
+          <td class="actions">
+            @if (deletingId() === product.id) {
+              <button type="button" class="danger" (click)="remove(product.id)">Confirm delete</button>
+              <button type="button" class="secondary" (click)="deletingId.set(null)">Keep</button>
+            } @else {
+              <button type="button" class="secondary" (click)="edit(product)">Edit</button>
+              <button type="button" class="secondary" (click)="deletingId.set(product.id)">Delete</button>
+            }
+          </td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6">No products found.</td>
+      </tr>
+    }
+  </tbody>
+</table>

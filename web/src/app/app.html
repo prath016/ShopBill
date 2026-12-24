@@ -1,0 +1,15 @@
+@if (auth.user(); as user) {
+  <header>
+    <strong>ShopBill</strong>
+    <nav>
+      <a routerLink="/products" routerLinkActive="active">Products</a>
+      <a routerLink="/customers" routerLinkActive="active">Customers</a>
+      <a routerLink="/invoices" routerLinkActive="active">Invoices</a>
+    </nav>
+    <span class="who">{{ user.userName }} ({{ user.role }})</span>
+    <button type="button" class="secondary" (click)="logout()">Log out</button>
+  </header>
+}
+<main>
+  <router-outlet />
+</main>

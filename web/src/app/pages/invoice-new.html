@@ -1,0 +1,88 @@
+<h1>New invoice</h1>
+
+<div class="card ai">
+  <label>
+    Order message
+    <textarea #message rows="3" maxlength="2000" placeholder="Demo Traders ko 5 notebook bhej do"></textarea>
+  </label>
+  <div class="actions">
+    <button type="button" class="secondary" [disabled]="drafting() || saving()" (click)="fillFromMessage(message.value)">
+      {{ drafting() ? 'Reading message…' : 'Fill with AI' }}
+    </button>
+  </div>
+  <small>This replaces the lines below. AI can make mistakes, so check them before you save.</small>
+  @if (notes().length) {
+    <ul class="notes">
+      @for (note of notes(); track $index) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+  }
+</div>
+
+<div class="card grid">
+  <label>
+    Customer
+    <select #customer (change)="customerId.set(+customer.value)">
+      <option value="0" [selected]="!customerId()">Choose customer</option>
+      @for (c of customers(); track c.id) {
+        <option [value]="c.id" [selected]="c.id === customerId()">{{ c.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Product
+    <select #product>
+      <option value="0">Choose product</option>
+      @for (p of products(); track p.id) {
+        <option [value]="p.id" [disabled]="p.stockQty === 0">{{ p.name }} ({{ p.stockQty }} in stock)</option>
+      }
+    </select>
+  </label>
+  <label>Quantity <input #qty type="number" min="1" value="1" /></label>
+  <div class="actions">
+    <button type="button" class="secondary" (click)="add(product.value, qty.value)">Add line</button>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table class="spaced">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th class="num">Qty</th>
+      <th class="num">Price (₹)</th>
+      <th class="num">GST %</th>
+      <th class="num">Amount (₹)</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (line of lines(); track line.product.id) {
+      <tr>
+        <td>{{ line.product.name }}</td>
+        <td class="num">{{ line.qty }}</td>
+        <td class="num">{{ line.product.price | number: '1.2-2' }}</td>
+        <td class="num">{{ line.product.gstRate }}</td>
+        <td class="num">{{ line.product.price * line.qty | number: '1.2-2' }}</td>
+        <td class="actions">
+          <button type="button" class="secondary" (click)="remove(line.product.id)">Remove</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6">No lines added.</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="totals">
+  <div>Sub total: ₹{{ subTotal() | number: '1.2-2' }}</div>
+  <div>GST: ₹{{ taxTotal() | number: '1.2-2' }}</div>
+  <div class="grand">Total: ₹{{ subTotal() + taxTotal() | number: '1.2-2' }}</div>
+  <button type="button" [disabled]="saving() || drafting() || !customerId() || !lines().length" (click)="save()">Save invoice</button>
+</div>

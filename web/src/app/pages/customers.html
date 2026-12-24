@@ -1,0 +1,58 @@
+<h1>Customers</h1>
+
+<form class="card grid" [formGroup]="form" (ngSubmit)="save()">
+  <label>Name <input formControlName="name" /></label>
+  <label>Phone <input formControlName="phone" /></label>
+  <label>Email <input type="email" formControlName="email" /></label>
+  <label>GSTIN <input formControlName="gstin" maxlength="15" /></label>
+  <div class="actions">
+    <button type="submit" [disabled]="form.invalid">{{ editingId() ? 'Save changes' : 'Add customer' }}</button>
+    @if (editingId()) {
+      <button type="button" class="secondary" (click)="cancel()">Cancel</button>
+    }
+  </div>
+</form>
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<input class="search" placeholder="Search by name or phone" (input)="find($any($event.target).value)" />
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>GSTIN</th>
+      @if (auth.isAdmin()) {
+        <th></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (customer of customers(); track customer.id) {
+      <tr>
+        <td>{{ customer.name }}</td>
+        <td>{{ customer.phone }}</td>
+        <td>{{ customer.email }}</td>
+        <td>{{ customer.gstin }}</td>
+        @if (auth.isAdmin()) {
+          <td class="actions">
+            @if (deletingId() === customer.id) {
+              <button type="button" class="danger" (click)="remove(customer.id)">Confirm delete</button>
+              <button type="button" class="secondary" (click)="deletingId.set(null)">Keep</button>
+            } @else {
+              <button type="button" class="secondary" (click)="edit(customer)">Edit</button>
+              <button type="button" class="secondary" (click)="deletingId.set(customer.id)">Delete</button>
+            }
+          </td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="5">No customers found.</td>
+      </tr>
+    }
+  </tbody>
+</table>
